@@ -1,0 +1,20 @@
+{
+  "name": "nccu-sister-islands",
+  "version": "1.0.0",
+  "private": true,
+  "description": "政大姊妹校群島：用 three.js 把政大校級交換姊妹校畫成卡通島",
+  "type": "module",
+  "scripts": {
+    "geo": "node scripts/extract.mjs",
+    "world": "python3 scripts/build_world.py",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=app.js",
+    "all": "npm run geo && npm run world && npm run build",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.170.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

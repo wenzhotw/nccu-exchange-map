@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>政大姊妹校群島</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2716%27 fill=%27%232d9cc8%27/%3E%3Cellipse cx=%2716%27 cy=%2720%27 rx=%2711%27 ry=%275%27 fill=%27%23f3dea4%27/%3E%3Cellipse cx=%2716%27 cy=%2718%27 rx=%278%27 ry=%274%27 fill=%27%235aab4b%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday and playful: a toy world you explore, facts stay exact
+   IDEA a cartoon archipelago seen from a plane; every exchange is a boarding pass out of NCCU
+   PICTURE the 3D world fills the screen; islands = countries with sister schools, buildings = schools
+   COLOUR sea teal-blue world, paper cards with navy ink, coral for routes and selection
+   TYPE Huninn (rounded) for names and figures + Noto Sans TC for text
+   LAYOUT laptop: title card top-left, search top-right, region chips bottom, pass card right; phone: title + search on top, chips at the foot, pass as a bottom sheet */
+:root{color-scheme:light;--ink:#14324a;--ink2:#3d5a70;--paper:#fffdf7;--coral:#ff6f59;--coral2:#e2563f;--sea:#1f6fa8;--sand:#f2dca0;--line:rgba(20,50,74,.16);
+--display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--text:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#8fd3ea;color:var(--ink);font:15px/1.55 var(--text);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+#app{position:fixed;inset:0}
+#app canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 rgba(20,50,74,.22)}
+#top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));padding:12px 16px 12px;max-width:min(420px,calc(100vw - 32px));z-index:5}
+#top h1{margin:0;font:400 32px/1.05 var(--display);letter-spacing:-.01em}
+#top p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+#top p b{font:400 17px/1 var(--display);color:var(--coral2)}
+#top .sub2{font-size:13px}
+#about-btn{margin-top:8px;border:0;background:none;padding:6px 0;font-size:13px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+#search{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:min(340px,calc(100vw - 32px));z-index:6}
+#search label{position:absolute;left:-9999px}
+#q{width:100%;height:46px;border:2px solid var(--ink);border-radius:23px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2314324a' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 14px 50%;padding:0 16px 0 42px;font-size:16px;box-shadow:0 3px 0 rgba(20,50,74,.22);outline:none}
+#q:focus{border-color:var(--coral2);box-shadow:0 0 0 3px rgba(255,111,89,.35)}
+#results{list-style:none;margin:8px 0 0;padding:6px;max-height:min(420px,60vh);overflow:auto;display:none}
+#results.on{display:block}
+#results button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+#results button:hover,#results button:focus-visible,#results button.hi{background:#ffe9e4;outline:none}
+#results .t{font-weight:700;flex:1 1 auto}
+#results .m{font-size:12px;color:var(--ink2);white-space:nowrap}
+#results .none{padding:10px;color:var(--ink2);font-size:14px}
+#regions{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;padding:6px;z-index:5;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
+#regions::-webkit-scrollbar{display:none}
+#regions button{flex:none;border:2px solid transparent;background:none;border-radius:20px;padding:0 14px;height:40px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+#regions button:hover{background:#eef6fa}
+#regions button.on{background:var(--ink);color:#fff}
+#regions button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+#regions .sep{width:2px;background:var(--line);margin:6px 2px;flex:none}
+#regions button.tog[aria-pressed=true]{background:var(--coral);color:#fff}
+#hint{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));font-size:13px;color:var(--ink);background:rgba(255,253,247,.86);border-radius:10px;padding:6px 10px;z-index:4;max-width:280px}
+#panel{position:fixed;right:max(16px,env(safe-area-inset-right));top:82px;bottom:16px;width:min(372px,calc(100vw - 32px));z-index:7;overflow:auto;display:none;padding:0;overscroll-behavior:contain}
+#panel.on{display:block}
+#panel .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:20px;border:2px solid var(--ink);background:var(--paper);cursor:pointer;font-size:20px;line-height:1;z-index:2}
+#panel .x:focus-visible{outline:3px solid var(--coral)}
+.strip{background:var(--coral);color:#fff;padding:14px 60px 14px 18px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:10px;font:400 17px/1.2 var(--display)}
+.strip.home{background:var(--ink)}
+.strip.country{background:#2f8f86}
+.strip svg{flex:none}
+.strip .to{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip small{display:block;font:500 11px/1.2 var(--text);opacity:.9;letter-spacing:.02em}
+.pbody{padding:16px 18px 18px}
+.pbody h2{margin:2px 0 4px;font:400 26px/1.15 var(--display);letter-spacing:-.01em}
+.pbody .en{margin:0;color:var(--ink2);font-size:14px}
+.pbody .where{margin:0 0 4px;font-size:13px;color:var(--ink2)}
+.perf{height:22px;margin:8px -18px;background:radial-gradient(circle at 0 50%,#2d9cc8 9px,var(--ink) 9.5px 11px,transparent 11.5px),radial-gradient(circle at 100% 50%,#2d9cc8 9px,var(--ink) 9.5px 11px,transparent 11.5px),repeating-linear-gradient(90deg,rgba(20,50,74,.38) 0 7px,transparent 7px 13px) 50% 50%/calc(100% - 44px) 2px no-repeat}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px}
+.fig b{display:block;font:400 34px/1 var(--display);color:var(--coral2)}
+.fig span{font-size:13px;color:var(--ink2)}
+.fig.txt b{font-size:21px;line-height:1.25;padding-top:8px}
+.rows{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows li span:last-child{white-space:nowrap;font-weight:700}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff1d6;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts a,.acts button,.nav button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);cursor:pointer}
+.acts a.pri{background:var(--ink);color:#fff}
+.acts a:focus-visible,.acts button:focus-visible,.nav button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:13px;color:var(--ink2)}
+.nav button:disabled{opacity:.35;cursor:default}
+.lm{margin:12px 0 0;display:flex;gap:10px;align-items:center;font-size:14px}
+.lm i{font-style:normal;font:400 13px/1 var(--display);background:#e6f4f1;color:#21665f;border-radius:8px;padding:6px 8px;white-space:nowrap}
+.list{list-style:none;margin:14px 0 0;padding:0}
+.list button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;cursor:pointer;min-height:44px}
+.list button:hover,.list button:focus-visible{background:#fff4ef;outline:none}
+.list .t{font-weight:700}
+.list .c{font-size:12px;color:var(--ink2);grid-column:1}
+.list .q{grid-row:1/3;grid-column:2;align-self:center;font:400 18px/1 var(--display);color:var(--coral2);white-space:nowrap}
+.regs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.regs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer;min-height:44px}
+.regs button:hover{border-color:var(--ink)}
+.regs b{display:block;font:400 22px/1.1 var(--display);color:var(--coral2)}
+.regs span{font-size:13px;display:block}
+.regs small{font-size:12px;color:var(--ink2)}
+.small{font-size:12.5px;color:var(--ink2);margin:14px 0 0}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.cl{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);font:700 13px/1.2 var(--text);white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 rgba(20,50,74,.2);opacity:0;transition:opacity .25s;will-change:transform}
+.cl b{font:400 12px/1 var(--display);background:var(--coral);color:#fff;border-radius:10px;padding:4px 6px}
+.cl.home b{background:var(--ink)}
+.cl.on{opacity:1}
+.cl.sel{border-color:var(--coral2);box-shadow:0 0 0 3px rgba(255,111,89,.35)}
+.sl{position:absolute;left:0;top:0;pointer-events:auto;padding:2px 8px;border-radius:10px;background:rgba(255,253,247,.94);border:1px solid rgba(20,50,74,.35);font:500 12px/1.3 var(--text);white-space:nowrap;cursor:pointer;opacity:0;transition:opacity .2s;will-change:transform}
+.sl.on{opacity:1}
+.sl.sel{background:var(--coral);color:#fff;border-color:var(--coral2);font-weight:700}
+.rl{position:absolute;left:0;top:0;font:400 30px/1 var(--display);color:#fff;text-shadow:0 2px 0 var(--ink),0 0 10px rgba(20,50,74,.55);white-space:nowrap;opacity:0;transition:opacity .4s;will-change:transform}
+.rl.on{opacity:.95}
+#tip{position:fixed;left:0;top:0;z-index:8;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35;max-width:280px;display:none}
+#tip b{display:block;font-weight:700}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(#8fd3ea,#3f9fc9);transition:opacity .6s}
+#loading.done{opacity:0;pointer-events:none}
+#loading .box{text-align:center;color:var(--ink);padding:24px}
+#loading h2{margin:0 0 6px;font:400 30px/1.1 var(--display)}
+#loading p{margin:0 0 14px;font-size:14px}
+#loading .bar{width:min(280px,70vw);height:12px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden;margin:0 auto}
+#loading .bar i{display:block;height:100%;width:4%;background:var(--coral);transition:width .2s}
+#about{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;z-index:30;padding:20px 20px 16px;display:none}
+#about.on{display:block}
+#about h2{margin:0 0 8px;font:400 24px/1.15 var(--display)}
+#about p,#about li{font-size:14px}
+#about ul{padding-left:18px;margin:8px 0}
+#about a{color:var(--coral2);font-weight:700}
+#about .acts{justify-content:flex-end}
+#err{display:none;position:fixed;inset:0;z-index:40;place-items:center;background:#8fd3ea;padding:24px;text-align:center}
+#err.on{display:grid}
+@media (max-width:640px){
+  #top{padding:9px 12px;border-radius:14px;max-width:calc(100vw - 32px)}
+  #top h1{font-size:23px}
+  #top p{font-size:12.5px;margin-top:3px}
+  #top p b{font-size:14px}
+  #about-btn{display:none}
+  #search{top:auto;left:16px;right:16px;width:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px)}
+  #results{position:absolute;bottom:56px;left:0;right:0;margin:0}
+  #q{height:44px}
+  #regions{left:16px;right:16px;transform:none;max-width:none;justify-content:flex-start}
+  #hint{display:none}
+  #panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:62vh;border-radius:18px 18px 0 0;border-bottom:0;box-shadow:0 -3px 0 rgba(20,50,74,.18)}
+  .strip{border-radius:16px 16px 0 0}
+  body.sheet #regions,body.sheet #search{display:none}
+  .pbody h2{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){.cl,.sl,.rl,#loading{transition:none}}
+</style>
+</head>
+<body>
+<div id="loading"><div class="box"><h2>政大姊妹校群島</h2><p id="loadmsg">正在把姊妹校搬上小島…</p><div class="bar"><i id="bar"></i></div></div></div>
+<div id="app"></div>
+<div id="labels"></div>
+<header id="top" class="card">
+  <h1>政大姊妹校群島</h1>
+  <p><b id="n-school">195</b> 所姊妹校・<b id="n-country">35</b> 個國家與地區<br><span class="sub2">115-1 校級交換甄試開放學校，點建築看名額</span></p>
+  <button id="about-btn" type="button">資料怎麼來的</button>
+</header>
+<div id="search">
+  <label for="q">搜尋學校、城市或國家</label>
+  <input id="q" type="search" placeholder="搜尋學校、城市或國家" autocomplete="off" enterkeyhint="search">
+  <ul id="results" class="card" role="listbox" aria-label="搜尋結果"></ul>
+</div>
+<nav id="regions" class="card" aria-label="快速飛往">
+  <button type="button" data-region="all" class="on">全部</button>
+  <button type="button" data-region="asia">亞太</button>
+  <button type="button" data-region="europe">歐洲・亞西</button>
+  <button type="button" data-region="na">北美</button>
+  <button type="button" data-region="la">拉丁美洲</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" data-region="home">回政大</button>
+  <button type="button" class="tog" id="routes-btn" aria-pressed="false">航線</button>
+</nav>
+<div id="hint">拖曳移動，右鍵拖曳旋轉，滾輪縮放；點建築看學校、點地標看國家</div>
+<aside id="panel" class="card" aria-live="polite"></aside>
+<div id="tip" role="tooltip"></div>
+<section id="about" class="card" role="dialog" aria-modal="true" aria-labelledby="about-h">
+  <h2 id="about-h">資料怎麼來的</h2>
+  <p>學校、國別、語組與名額來自國合處公開的〈115.01 學校清單（總）〉校級交換學校一覽表，整理成 195 所姊妹校（同一校的多個語組合併，亞太大學交流會 UMAP 屬聯盟、不列為單一學校）。名額是 115-1 甄試開放、116 學年出發的交換名額。</p>
+  <ul>
+    <li>只畫有姊妹校的國家與地區，島的大小依姊妹校數放大，位置保留相對方位，是示意圖不是比例地圖。</li>
+    <li>建築依校園所在城市擺放，同城學校會自動散開避免重疊；校舍造型是卡通示意，每國放一座代表地標。</li>
+    <li>國合處 2026 年 6 月統計的校級締約學校共 364 所，另有大陸地區 30 所；本頁先收錄本期開放交換名額的學校。</li>
+    <li>名額與申請資格以國合處最新公告為準。</li>
+  </ul>
+  <p><a id="sheet-link" href="https://docs.google.com/spreadsheets/d/1upruwzQJC3IyeDdnk1HW0D_iEtbnuS4Se8bSTICwcyc/edit" target="_blank" rel="noopener">開啟國合處交換學校一覽表</a></p>
+  <div class="acts"><button type="button" id="about-close">知道了</button></div>
+</section>
+<div id="err"><div><h2 style="font:400 26px var(--display);margin:0 0 8px">這台裝置畫不出 3D 小島</h2><p>瀏覽器沒有開啟 WebGL。換一個瀏覽器或裝置再試試看。</p></div></div>
+<script src="app.js"></script>
+</body>
+</html>
